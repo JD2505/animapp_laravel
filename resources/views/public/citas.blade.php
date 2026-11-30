@@ -7,26 +7,22 @@
 @endpush
 
 @section('content')
-    <!-- BANNER DE ENCABEZADO -->
     <section class="servicio-hero">
         <div class="hero-overlay">
-            <h1>Agendamiento de Citas</h1>
+            <h1>Agenda la cita para tu mascota</h1>
             <p>Reserva tu turno de atención médica, estética o vacunación de forma rápida y sencilla.</p>
         </div>
     </section>
 
-    <!-- FORMULARIO DE AGENDAMIENTO -->
     <section class="servicio-seccion container">
         <div class="grid-2-col">
-            
-            <!-- Formulario de reserva -->
             <div class="form-reserva-box">
                 <span class="badge-subtitulo">Reserva en Línea</span>
                 <h2>Solicita tu Cita</h2>
-                <p>Selecciona la especialidad y el horario que mejor se adapte a tu disponibilidad.</p>
+                <p>Selecciona el servicio, elige tu mascota registrada y define el horario de atención.</p>
 
                 @if($errors->any())
-                    <div style="background: #f8d7da; color: #842029; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 0.9rem;">
+                    <div class="alerta-error-cita">
                         <i class="fa-solid fa-circle-exclamation"></i> {{ $errors->first() }}
                     </div>
                 @endif
@@ -40,75 +36,101 @@
                             <option value="" disabled {{ old('servicio') ? '' : 'selected' }}>-- Selecciona un servicio --</option>
                             <option value="Estética y Spa" {{ old('servicio') == 'Estética y Spa' ? 'selected' : '' }}>Estética y Spa Canino/Felino</option>
                             <option value="Consulta Médica" {{ old('servicio') == 'Consulta Médica' ? 'selected' : '' }}>Consulta Médica General</option>
-                            <option value="Vacunación" {{ old('servicio') == 'Vacunación' ? 'selected' : '' }}>Vacunación e Inmunización</option>
+                            <option value="Vacunación y Desparasitación" {{ old('servicio') == 'Vacunación y Desparasitación' ? 'selected' : '' }}>Vacunación y Desparasitación</option>
                             <option value="Guardería" {{ old('servicio') == 'Guardería' ? 'selected' : '' }}>Guardería Veterinaria</option>
                         </select>
                     </div>
 
-                    <div class="form-group">
-                        <label for="nombre_mascota"><i class="fa-solid fa-tag"></i> Nombre de tu Mascota:</label>
-                        <input type="text" id="nombre_mascota" name="nombre_mascota" value="{{ old('nombre_mascota') }}" placeholder="Ej: Max, Luna..." required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="tipo-mascota"><i class="fa-solid fa-paw"></i> Especie:</label>
-                        <select id="tipo-mascota" name="tipo_mascota" required>
-                            <option value="Perro" {{ old('tipo_mascota') == 'Perro' ? 'selected' : '' }}>Perro</option>
-                            <option value="Gato" {{ old('tipo_mascota') == 'Gato' ? 'selected' : '' }}>Gato</option>
-                            <option value="otro" {{ old('tipo_mascota') == 'otro' ? 'selected' : '' }}>Otro (Especificar)</option>
-                        </select>
-                    </div>
-
-                    <!-- Campo oculto que se despliega si elige "Otro" -->
-                    <div class="form-group" id="campo-otro-especificar" style="display: none;">
-                        <label for="especificar-mascota"><i class="fa-solid fa-pen"></i> ¿Qué tipo de animal es?:</label>
-                        <input type="text" id="especificar-mascota" name="especificar_mascota" value="{{ old('especificar_mascota') }}" placeholder="Ej: Conejo, Hámster, Ave...">
-                    </div>
-
-                    <div class="form-group-double">
+                    <div id="bloque-detalle-consulta" @if(old('servicio') !== 'Consulta Médica') hidden @endif>
                         <div class="form-group">
-                            <label for="fecha"><i class="fa-regular fa-calendar-days"></i> Fecha Deseada:</label>
-                            <input type="date" id="fecha" name="fecha" min="{{ date('Y-m-d') }}" value="{{ old('fecha') }}" required>
+                            <label for="tipo_consulta"><i class="fa-solid fa-stethoscope"></i> ¿Qué examen o atención necesita?:</label>
+                            <select id="tipo_consulta" name="tipo_consulta">
+                                <option value="Valoración Médica General" {{ old('tipo_consulta') == 'Valoración Médica General' ? 'selected' : '' }}>Valoración Médica General</option>
+                                <option value="Radiografía (Rayos X)" {{ old('tipo_consulta') == 'Radiografía (Rayos X)' ? 'selected' : '' }}>Radiografía (Rayos X)</option>
+                                <option value="Ecografía / Ultrasonido" {{ old('tipo_consulta') == 'Ecografía / Ultrasonido' ? 'selected' : '' }}>Ecografía / Ultrasonido</option>
+                                <option value="Exámenes de Laboratorio (Sangre / Orina)" {{ old('tipo_consulta') == 'Exámenes de Laboratorio (Sangre / Orina)' ? 'selected' : '' }}>Exámenes de Laboratorio (Sangre / Orina)</option>
+                                <option value="Profilaxis / Odontología Veterinaria" {{ old('tipo_consulta') == 'Profilaxis / Odontología Veterinaria' ? 'selected' : '' }}>Profilaxis / Odontología Veterinaria</option>
+                                <option value="Control Post-Operatorio / Curaciones" {{ old('tipo_consulta') == 'Control Post-Operatorio / Curaciones' ? 'selected' : '' }}>Control Post-Operatorio / Curaciones</option>
+                                <option value="Urgencia o Malestar Específico" {{ old('tipo_consulta') == 'Urgencia o Malestar Específico' ? 'selected' : '' }}>Urgencia o Malestar Específico</option>
+                            </select>
                         </div>
+
                         <div class="form-group">
-                            <label for="hora"><i class="fa-regular fa-clock"></i> Hora Preferida:</label>
-                            <input type="time" id="hora" name="hora" min="08:00" max="18:00" value="{{ old('hora') }}" required>
-                            <small style="color: #555; font-size: 0.8rem; display: block; margin-top: 4px;">Atención: 8:00 a.m. a 6:00 p.m.</small>
+                            <label for="descripcion_consulta"><i class="fa-solid fa-notes-medical"></i> Descripción o síntomas (opcional):</label>
+                            <textarea id="descripcion_consulta" name="descripcion_consulta" rows="2" placeholder="Ej: Cojera en la pata derecha, revisión de oído, control de peso...">{{ old('descripcion_consulta') }}</textarea>
                         </div>
                     </div>
 
-                    <div class="aviso-registro">
-                        @auth
-                            <p><i class="fa-solid fa-circle-check"></i> Sesión activa como <strong>{{ Auth::user()->nombre }}</strong>. Tu cita quedará registrada de inmediato.</p>
-                            <button type="submit" class="btn-agendar-cita">Confirmar Cita</button>
+                    @auth
+                        @if($misMascotas->isNotEmpty())
+                            <div class="form-group">
+                                <label for="mascota_cliente_id"><i class="fa-solid fa-paw"></i> Selecciona tu Mascota:</label>
+                                <select id="mascota_cliente_id" name="mascota_cliente_id" required>
+                                    <option value="" disabled {{ old('mascota_cliente_id') ? '' : 'selected' }}>-- Elige una de tus mascotas --</option>
+                                    @foreach($misMascotas as $m)
+                                        <option value="{{ $m->id }}" {{ old('mascota_cliente_id') == $m->id ? 'selected' : '' }}>
+                                            {{ $m->nombre_mascota }} ({{ $m->especie }}{{ $m->raza ? ' - ' . $m->raza : '' }} · {{ $m->origen }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <small class="texto-horario-cita">
+                                    ¿Tienes otra mascota? <a href="{{ route('dashboard.cliente') }}#mis-mascotas" onclick="sessionStorage.setItem('animapp_tab_activo', '#mis-mascotas');">Regístrala primero en tu panel</a>.
+                                </small>
+                            </div>
+
+                            <div class="form-group-double">
+                                <div class="form-group">
+                                    <label for="fecha"><i class="fa-regular fa-calendar-days"></i> Fecha Deseada:</label>
+                                    <input type="date" id="fecha" name="fecha" min="{{ date('Y-m-d') }}" value="{{ old('fecha') }}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="hora"><i class="fa-regular fa-clock"></i> Hora Preferida:</label>
+                                    <input type="time" id="hora" name="hora" min="08:00" max="18:00" value="{{ old('hora') }}" required>
+                                    <small class="texto-horario-cita">Atención: 8:00 a.m. a 6:00 p.m.</small>
+                                </div>
+                            </div>
+
+                            <div class="aviso-registro">
+                                <p><i class="fa-solid fa-circle-check"></i> Sesión activa como <strong>{{ Auth::user()->nombre }}</strong>. Tu cita quedará vinculada automáticamente a tu mascota.</p>
+                                <button type="submit" class="btn-agendar-cita">Confirmar Cita</button>
+                            </div>
                         @else
-                            <p><i class="fa-solid fa-circle-info"></i> Al hacer clic en agendar, serás redirigido para iniciar sesión o registrarte y confirmar tu cita.</p>
-                            <button type="submit" class="btn-agendar-cita">Continuar Agendamiento</button>
-                        @endauth
-                    </div>
+                            <div class="aviso-sin-mascotas">
+                                <i class="fa-solid fa-paw"></i>
+                                <h4>Aún no tienes ninguna mascota registrada</h4>
+                                <p>Para agendar una cita sin errores, primero registra los datos de tu mascota en tu panel de cliente (si adoptaste en Alfort, aparecerá allí automáticamente al aprobarse).</p>
+                                <a href="{{ route('dashboard.cliente') }}#mis-mascotas"
+                                   onclick="sessionStorage.setItem('animapp_tab_activo', '#mis-mascotas');"
+                                   class="btn-agendar-cita btn-ir-registrar-mascota">
+                                    <i class="fa-solid fa-plus"></i> Registrar una Mascota en mi Panel
+                                </a>
+                            </div>
+                        @endif
+                    @else
+                        <div class="aviso-registro">
+                            <p><i class="fa-solid fa-circle-info"></i> Inicia sesión o regístrate para seleccionar una de tus mascotas y confirmar tu cita.</p>
+                            <a href="{{ route('login') }}" class="btn-agendar-cita btn-ir-registrar-mascota">Iniciar Sesión para Agendar</a>
+                        </div>
+                    @endauth
                 </form>
             </div>
 
-            <!-- Información paso a paso -->
             <div class="info-pasos-box">
                 <h3>¿Cómo funciona nuestro sistema de citas?</h3>
-                
                 <div class="paso-card">
                     <div class="paso-numero">1</div>
                     <div>
                         <h4>Elige el Servicio</h4>
-                        <p>Selecciona entre estética, consulta médica, vacunas o guardería según lo que necesite tu mascota.</p>
+                        <p>Selecciona entre estética, consulta médica (con examen específico), vacunas o guardería.</p>
                     </div>
                 </div>
-
                 <div class="paso-card">
                     <div class="paso-numero">2</div>
                     <div>
-                        <h4>Inicia Sesión</h4>
-                        <p>Accede con tu cuenta o regístrate en segundos para asociar la cita a la historia clínica de tu mascota.</p>
+                        <h4>Selecciona tu Mascota</h4>
+                        <p>Elige directamente una de tus mascotas registradas o adoptadas desde tu panel de cliente.</p>
                     </div>
                 </div>
-
                 <div class="paso-card">
                     <div class="paso-numero">3</div>
                     <div>
@@ -117,7 +139,6 @@
                     </div>
                 </div>
             </div>
-
         </div>
     </section>
 @endsection
@@ -127,16 +148,17 @@
     document.addEventListener('DOMContentLoaded', () => {
         const inputFecha = document.getElementById('fecha');
         if (inputFecha) {
-            const hoy = new Date().toISOString().split('T')[0];
-            inputFecha.setAttribute('min', hoy);
+            inputFecha.setAttribute('min', new Date().toISOString().split('T')[0]);
         }
 
-        const selectMascota = document.getElementById('tipo-mascota');
-        const campoOtro = document.getElementById('campo-otro-especificar');
-        if (selectMascota && campoOtro) {
-            selectMascota.addEventListener('change', () => {
-                campoOtro.style.display = selectMascota.value === 'otro' ? 'flex' : 'none';
-            });
+        const selectServicio = document.getElementById('servicio');
+        const bloqueConsulta = document.getElementById('bloque-detalle-consulta');
+        if (selectServicio && bloqueConsulta) {
+            const toggleConsulta = () => {
+                bloqueConsulta.hidden = selectServicio.value !== 'Consulta Médica';
+            };
+            selectServicio.addEventListener('change', toggleConsulta);
+            toggleConsulta();
         }
 
         const formCita = document.getElementById('form-agendar-cita');

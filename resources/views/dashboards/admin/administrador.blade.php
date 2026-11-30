@@ -1,109 +1,111 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" translate="no">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de Administración - Animapp</title>
+    <title>Panel Administrador - Animapp</title>
     <link rel="icon" type="image/jpeg" href="{{ asset('img/logo.jpeg') }}">
     <link rel="stylesheet" href="{{ asset('css/encabezado.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pie.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/administrador.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/modulos_operativos.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
 
-    <!-- BARRA SUPERIOR -->
     <header class="top-header">
         <div class="logo-container">
-            <a href="{{ route('inicio') }}" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
+            <a href="{{ route('inicio') }}" class="brand-link-header">
                 <img src="{{ asset('img/logo.jpeg') }}" alt="Logo Animapp" class="logo-img">
                 <span class="logo-text">Animapp</span>
             </a>
         </div>
 
-        <div class="search-container">
-            <input type="text" placeholder="Buscar usuarios, productos o registros..." class="search-input">
-            <button class="search-btn">Buscar</button>
-        </div>
-
-        <div class="user-actions" style="display: flex; gap: 10px; align-items: center;">
-            <a href="{{ route('inicio') }}" class="btn-login" style="background-color: #0d6efd;">
-                <i class="fa-solid fa-house"></i> Ir al Sitio
+        <div class="user-actions header-actions-flex">
+            <a href="{{ route('inicio') }}" class="btn-login btn-header-site">
+                <i class="fa-solid fa-house"></i> Volver al Sitio
             </a>
-            <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+            <form action="{{ route('logout') }}" method="POST" class="form-inline-header">
                 @csrf
-                <button type="submit" class="btn-login" style="background-color: #d33; border: none; cursor: pointer;">
+                <button type="submit" class="btn-login btn-header-logout">
                     <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
                 </button>
             </form>
         </div>
     </header>
 
-    <!-- LAYOUT DEL DASHBOARD -->
     <div class="dashboard-container">
-        
-        <!-- BARRA LATERAL -->
         <aside class="sidebar">
             <ul class="sidebar-menu">
-                <li><a href="#resumen" class="active"><i class="fa-solid fa-chart-pie"></i> Resumen General</a></li>
-                <li><a href="#aprobaciones"><i class="fa-solid fa-user-clock"></i> Solicitudes Pendientes ({{ $pendientesAprobacion }})</a></li>
-                <li><a href="#usuarios"><i class="fa-solid fa-users"></i> Gestionar Usuarios</a></li>
-                <li><a href="#inventario"><i class="fa-solid fa-boxes-stacked"></i> Faltantes de Inventario</a></li>
-                <li><a href="#productos"><i class="fa-solid fa-store"></i> Productos Tienda</a></li>
-                <li><a href="#adopciones"><i class="fa-solid fa-paw"></i> Mascotas en Adopción</a></li>
+                <li><a href="#resumen" class="active"><i class="fa-solid fa-chart-line"></i> Inicio Admin</a></li>
+                <li><a href="#aprobaciones"><i class="fa-solid fa-user-check"></i> Cuentas Pendientes ({{ $pendientesAprobacion }})</a></li>
+                <li><a href="#solicitudes-adopcion"><i class="fa-solid fa-heart"></i> Solicitudes Adopción ({{ $solicitudesAdopcion->where('estado_adopcion', 'Pendiente')->count() }})</a></li>
+                <li><a href="#modulo-vacunacion"><i class="fa-solid fa-syringe"></i> Vacunación y Desparasitación</a></li>
+                <li><a href="#modulo-reportes"><i class="fa-solid fa-file-lines"></i> Reportes</a></li>
+                <li><a href="#modulo-mascotas"><i class="fa-solid fa-paw"></i> Mascotas Adopción</a></li>
+                <li><a href="#modulo-productos"><i class="fa-solid fa-store"></i> Productos Tienda</a></li>
+                <li><a href="#usuarios"><i class="fa-solid fa-users"></i> Directorio Usuarios</a></li>
             </ul>
         </aside>
 
-        <!-- CONTENIDO DEL PANEL -->
         <main class="main-content">
-            
             <div class="dashboard-header" id="resumen">
                 <div class="admin-info">
                     <h1>Bienvenido, {{ Auth::user()->nombre }}</h1>
-                    <p>Gestión global de la plataforma Animapp y Alfort Animal Care</p>
+                    <p>Control general de cuentas, adopciones, inventario, vacunación y reportes en Animapp</p>
                 </div>
                 <div>
                     <span class="badge-status active"><i class="fa-solid fa-shield-halved"></i> Rol: Administrador</span>
                 </div>
             </div>
 
-            <!-- TARJETAS DE MÉTRICAS -->
+            @if($errors->any())
+                <div class="alerta-validacion-dashboard">
+                    <strong>Revisa los siguientes campos:</strong>
+                    <ul>
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <div class="metrics-grid">
-                <div class="metric-card">
+                <div class="metric-card metric-clickable" onclick="activarTabDashboard('#usuarios')">
                     <i class="fa-solid fa-users metric-icon"></i>
                     <div class="metric-details">
                         <h3>{{ $totalUsuarios }}</h3>
                         <p>Usuarios Registrados</p>
                     </div>
                 </div>
-                <div class="metric-card warning">
+                <div class="metric-card accent metric-clickable" onclick="activarTabDashboard('#aprobaciones')">
                     <i class="fa-solid fa-user-clock metric-icon"></i>
                     <div class="metric-details">
                         <h3>{{ $pendientesAprobacion }}</h3>
-                        <p>Personal por Aprobar</p>
+                        <p>Cuentas por Aprobar</p>
                     </div>
                 </div>
-                <div class="metric-card warning">
-                    <i class="fa-solid fa-triangle-exclamation metric-icon"></i>
-                    <div class="metric-details">
-                        <h3>{{ $faltantesInventario }}</h3>
-                        <p>Faltantes Inventario</p>
-                    </div>
-                </div>
-                <div class="metric-card">
-                    <i class="fa-solid fa-heart metric-icon"></i>
+                <div class="metric-card metric-clickable" onclick="activarTabDashboard('#modulo-mascotas')">
+                    <i class="fa-solid fa-paw metric-icon"></i>
                     <div class="metric-details">
                         <h3>{{ $mascotasAdopcion }}</h3>
-                        <p>Mascotas en Adopción</p>
+                        <p>Mascotas Disponibles</p>
+                    </div>
+                </div>
+                <div class="metric-card accent metric-clickable" onclick="activarTabDashboard('#modulo-productos')">
+                    <i class="fa-solid fa-box-open metric-icon"></i>
+                    <div class="metric-details">
+                        <h3>{{ $totalProductos }}</h3>
+                        <p>Productos Tienda ({{ $faltantesInventario }} bajos)</p>
                     </div>
                 </div>
             </div>
 
-            <!-- SECCIÓN: APROBACIÓN DE PERSONAL -->
+            <!-- SECCIÓN 1: APROBACIÓN DE CUENTAS PROFESIONALES -->
             <section class="panel-section" id="aprobaciones">
                 <div class="panel-header-actions">
-                    <h2><i class="fa-solid fa-user-clock"></i> Cuentas de Personal Pendientes por Validar</h2>
+                    <h2><i class="fa-solid fa-user-check"></i> Solicitudes de Cuentas (Veterinarios / Auxiliares)</h2>
                 </div>
                 <table class="admin-table">
                     <thead>
@@ -111,197 +113,137 @@
                             <th>Nombre</th>
                             <th>Correo</th>
                             <th>Rol Solicitado</th>
-                            <th>Soporte / Credencial</th>
-                            <th>Acciones</th>
+                            <th>Documento Soporte</th>
+                            <th class="texto-centrado">Decisión</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($usuariosPendientes as $user)
+                        @forelse($usuariosPendientes as $u)
                             <tr>
-                                <td>{{ $user->nombre }}</td>
-                                <td>{{ $user->correo }}</td>
-                                <td><span class="badge-status pending">{{ ucfirst($user->rol) }}</span></td>
-                                <td>
-                                    @if($user->archivo_soporte)
-                                        <a href="{{ asset('storage/' . $user->archivo_soporte) }}" target="_blank" class="btn-action">
-                                            <i class="fa-solid fa-file-pdf"></i> Ver Soporte
-                                        </a>
-                                    @else
-                                        <span style="color: #999;">Sin archivo</span>
-                                    @endif
-                                </td>
-                                <td style="display: flex; gap: 8px;">
-                                    <form action="{{ route('admin.usuario.estado', $user->id) }}" method="POST">
-                                        @csrf
-                                        <input type="hidden" name="estado" value="activo">
-                                        <button type="submit" style="background: #198754; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
-                                            Aprobar
-                                        </button>
-                                    </form>
-                                    <form action="{{ route('admin.usuario.estado', $user->id) }}" method="POST">
-                                        @csrf
-                                        <input type="hidden" name="estado" value="rechazado">
-                                        <button type="submit" style="background: #dc3545; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
-                                            Rechazar
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" style="text-align: center; color: #666;">No hay solicitudes de personal pendientes por validar.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </section>
-
-            <!-- SECCIÓN: GESTIONAR USUARIOS -->
-            <section class="panel-section" id="usuarios">
-                <div class="panel-header-actions">
-                    <h2><i class="fa-solid fa-users"></i> Gestión de Usuarios y Roles</h2>
-                </div>
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>Nombre</th>
-                            <th>Correo Electrónico</th>
-                            <th>Rol Asignado</th>
-                            <th>Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($listaUsuarios as $u)
-                            <tr>
-                                <td>{{ $u->nombre }}</td>
+                                <td><strong>{{ $u->nombre }}</strong></td>
                                 <td>{{ $u->correo }}</td>
                                 <td>{{ ucfirst($u->rol) }}</td>
                                 <td>
-                                    @if($u->estado_cuenta === 'activo')
-                                        <span class="badge-status active">Activo</span>
-                                    @elseif($u->estado_cuenta === 'pendiente_aprobacion')
-                                        <span class="badge-status pending">Pendiente</span>
+                                    @if($u->archivo_soporte)
+                                        <a href="{{ asset($u->archivo_soporte) }}" target="_blank" class="btn-action">
+                                            <i class="fa-solid fa-file-pdf"></i> Ver Soporte
+                                        </a>
                                     @else
-                                        <span class="badge-status low">Rechazado</span>
+                                        <span class="texto-gris">Sin archivo</span>
                                     @endif
+                                </td>
+                                <td>
+                                    <div class="acciones-celda">
+                                        <form action="{{ route('admin.usuario.estado', $u->id) }}" method="POST">
+                                            @csrf
+                                            <input type="hidden" name="estado" value="activo">
+                                            <button type="submit" class="btn-op-guardar"><i class="fa-solid fa-check"></i> Aprobar</button>
+                                        </form>
+                                        <form action="{{ route('admin.usuario.estado', $u->id) }}" method="POST">
+                                            @csrf
+                                            <input type="hidden" name="estado" value="rechazado">
+                                            <button type="submit" class="btn-accion-del"><i class="fa-solid fa-xmark"></i> Rechazar</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="4" style="text-align: center;">No hay usuarios registrados.</td>
-                            </tr>
+                            <tr><td colspan="5" class="texto-centrado-gris">No hay cuentas pendientes por aprobar.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </section>
 
-            <!-- SECCIÓN: FALTANTES EN INVENTARIO -->
-            <section class="panel-section" id="inventario">
+            <!-- SECCIÓN 2: SOLICITUDES DE ADOPCIÓN -->
+            <section class="panel-section" id="solicitudes-adopcion">
                 <div class="panel-header-actions">
-                    <h2><i class="fa-solid fa-triangle-exclamation"></i> Control y Faltantes de Inventario</h2>
+                    <h2><i class="fa-solid fa-heart"></i> Evaluación y Visitas de Adopción</h2>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Solicitante</th>
+                            <th>Mascota</th>
+                            <th>Puntaje / Dictamen</th>
+                            <th>Estado</th>
+                            <th>Programar Visita / Resolver</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($solicitudesAdopcion as $s)
+                            <tr>
+                                <td>
+                                    <strong>{{ $s->cliente->nombre ?? 'Cliente #' . $s->cliente_id }}</strong>
+                                    <br><small class="texto-gris">{{ $s->respuestas_detalle }}</small>
+                                </td>
+                                <td><strong>{{ $s->mascota->nombre_mascota ?? 'Mascota #' . $s->mascota_id }}</strong></td>
+                                <td>
+                                    <strong>{{ $s->puntaje }} / 30 pts</strong>
+                                    <br><span class="badge-status {{ $s->resultado_evaluacion === 'APROBADO' ? 'active' : ($s->resultado_evaluacion === 'NO APROBADO' ? 'low' : 'pending') }}">{{ $s->resultado_evaluacion }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge-status {{ $s->estado_adopcion === 'Aprobada' ? 'active' : ($s->estado_adopcion === 'Rechazada' ? 'low' : 'pending') }}">
+                                        {{ $s->estado_adopcion }}
+                                    </span>
+                                    @if($s->fecha_visita)
+                                        <br><small>Visita: {{ $s->fecha_visita }}</small>
+                                    @endif
+                                </td>
+                                <td>
+                                    <form action="{{ route('admin.adopcion.resolver', $s->id) }}" method="POST" class="form-resolver-adopcion">
+                                        @csrf
+                                        <input type="date" name="fecha_visita" value="{{ $s->fecha_visita }}" title="Fecha de visita">
+                                        <input type="text" name="observaciones_visita" value="{{ $s->observaciones_visita }}" placeholder="Nota de visita...">
+                                        <select name="decision" required>
+                                            <option value="Aprobada" {{ $s->estado_adopcion === 'Aprobada' ? 'selected' : '' }}>Aprobar Adopción</option>
+                                            <option value="Rechazada" {{ $s->estado_adopcion === 'Rechazada' ? 'selected' : '' }}>Rechazar</option>
+                                        </select>
+                                        <button type="submit" class="btn-op-guardar">Guardar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="texto-centrado-gris">No hay solicitudes de adopción registradas.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- SECCIÓN 3: MÓDULOS OPERATIVOS COMPARTIDOS -->
+            @include('dashboards.partials.modulos_operativos')
+
+            <!-- SECCIÓN 4: DIRECTORIO DE USUARIOS -->
+            <section class="panel-section" id="usuarios">
+                <div class="panel-header-actions">
+                    <h2><i class="fa-solid fa-users"></i> Últimos Usuarios Registrados</h2>
                 </div>
                 <table class="admin-table">
                     <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Producto / Insumo</th>
-                            <th>Categoría</th>
-                            <th>Stock Actual</th>
-                            <th>Mínimo Requerido</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Rol</th>
                             <th>Estado</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($productosBajos as $prod)
+                        @foreach($listaUsuarios as $usr)
                             <tr>
-                                <td>PROD-{{ $prod->id }}</td>
-                                <td>{{ $prod->nombre }}</td>
-                                <td>{{ $prod->categoria }}</td>
-                                <td>{{ $prod->stock_actual }}</td>
-                                <td>{{ $prod->stock_minimo }}</td>
-                                <td><span class="badge-status low">Bajo Stock</span></td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" style="text-align: center; color: #666;">Todo el inventario cuenta con stock suficiente.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </section>
-
-            <!-- SECCIÓN: CATÁLOGO DE PRODUCTOS -->
-            <section class="panel-section" id="productos">
-                <div class="panel-header-actions">
-                    <h2><i class="fa-solid fa-store"></i> Gestión de Catálogo de Productos</h2>
-                </div>
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Nombre Producto</th>
-                            <th>Categoría</th>
-                            <th>Precio</th>
-                            <th>Stock</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($productos as $p)
-                            <tr>
-                                <td>PROD-{{ $p->id }}</td>
-                                <td>{{ $p->nombre }}</td>
-                                <td>{{ $p->categoria }}</td>
-                                <td>$ {{ number_format($p->precio, 0, ',', '.') }}</td>
-                                <td>{{ $p->stock_actual }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" style="text-align: center;">No hay productos registrados en la base de datos.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </section>
-
-            <!-- SECCIÓN: MASCOTAS EN ADOPCIÓN -->
-            <section class="panel-section" id="adopciones">
-                <div class="panel-header-actions">
-                    <h2><i class="fa-solid fa-heart"></i> Gestión de Mascotas en Adopción</h2>
-                </div>
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>Mascota</th>
-                            <th>Especie / Raza</th>
-                            <th>Edad Aproximada</th>
-                            <th>Estado Adopción</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($mascotas as $m)
-                            <tr>
-                                <td>{{ $m->nombre_mascota }}</td>
-                                <td>{{ $m->especie }} / {{ $m->raza }}</td>
-                                <td>{{ $m->edad_aproximada }}</td>
+                                <td>#{{ $usr->id }}</td>
+                                <td><strong>{{ $usr->nombre }}</strong></td>
+                                <td>{{ $usr->correo }}</td>
+                                <td>{{ ucfirst($usr->rol) }}</td>
                                 <td>
-                                    @if($m->estado_adopcion === 'Disponible')
-                                        <span class="badge-status active">Disponible</span>
-                                    @elseif($m->estado_adopcion === 'En Proceso')
-                                        <span class="badge-status pending">En Proceso</span>
-                                    @else
-                                        <span class="badge-status confirmed">Adoptado</span>
-                                    @endif
+                                    <span class="badge-status {{ $usr->estado_cuenta === 'activo' ? 'active' : ($usr->estado_cuenta === 'rechazado' ? 'low' : 'pending') }}">
+                                        {{ ucfirst($usr->estado_cuenta) }}
+                                    </span>
                                 </td>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" style="text-align: center;">No hay mascotas registradas aún.</td>
-                            </tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </section>
-
         </main>
     </div>
 
@@ -311,7 +253,7 @@
                 <h3>Nosotros</h3>
                 <ul>
                     <li><a href="{{ route('nosotros') }}">¿Quiénes somos?</a></li>
-                    <li><a href="{{ route('adopcion') }}">Fundaciones aliadas</a></li>
+                    <li><a href="{{ route('adopcion') }}">Nuestros aliados</a></li>
                 </ul>
             </div>
             <div class="pie-columna">
@@ -334,10 +276,10 @@
         </div>
     </footer>
 
+    @include('dashboards.partials.tabs_script')
+
     @if(session('success'))
-        <script>
-            Swal.fire({ icon: 'success', title: '¡Actualizado!', text: "{{ session('success') }}" });
-        </script>
+        <script>Swal.fire({ icon: 'success', title: '¡Listo!', text: "{{ session('success') }}" });</script>
     @endif
 
 </body>

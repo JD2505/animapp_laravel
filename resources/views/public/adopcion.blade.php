@@ -4,103 +4,12 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/adopcion.css') }}">
-    <style>
-        .modal-adopcion-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.65);
-            z-index: 9999;
-            overflow-y: auto;
-            padding: 20px;
-        }
-        .modal-adopcion-card {
-            background: #fff;
-            max-width: 780px;
-            margin: 20px auto;
-            border-radius: 12px;
-            padding: 25px 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-            position: relative;
-        }
-        .modal-adopcion-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #e9ecef;
-            padding-bottom: 12px;
-            margin-bottom: 18px;
-        }
-        .modal-adopcion-header h2 {
-            margin: 0;
-            color: #005f73;
-            font-size: 1.35rem;
-        }
-        .btn-cerrar-modal {
-            background: #dc3545;
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            padding: 6px 12px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        .eval-section-title {
-            background: #e6f4f1;
-            color: #005f73;
-            padding: 8px 12px;
-            border-radius: 6px;
-            font-weight: 700;
-            margin: 16px 0 10px;
-            font-size: 0.95rem;
-        }
-        .eval-grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 12px;
-        }
-        .eval-field {
-            margin-bottom: 12px;
-        }
-        .eval-field label {
-            display: block;
-            font-weight: 600;
-            font-size: 0.88rem;
-            margin-bottom: 4px;
-            color: #222;
-        }
-        .eval-field small {
-            display: block;
-            color: #555;
-            font-size: 0.8rem;
-            margin-bottom: 5px;
-        }
-        .eval-field input, .eval-field select {
-            width: 100%;
-            padding: 8px 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 0.9rem;
-        }
-        .puntaje-live-box {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 12px 15px;
-            margin-top: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-    </style>
 @endpush
 
 @section('content')
     <!-- BANNER HERO DE ADOPCIÓN -->
     <section class="adopcion-hero">
-        <div class="hero-overlay">
+        <div class="container">
             <h1>¡Adopta al amor de tu vida hoy mismo!</h1>
             <p>El próximo capítulo de tu vida te está esperando. Conoce a nuestras mascotas en adopción responsable.</p>
         </div>
@@ -117,12 +26,19 @@
             </div>
 
             <div class="grid-mascotas">
+                @php $fallbackImg = asset('img/logo.jpeg'); @endphp
 
-                {{-- Mascotas dinámicas desde la base de datos --}}
                 @forelse($mascotas as $mascota)
+                    @php
+                        $imgUrl = $mascota->imagen ? asset($mascota->imagen) : $fallbackImg;
+                        $descDetalle = $mascota->descripcion ?: 'Rescatado en excelente estado general, listo para integrarse a un hogar amoroso y responsable.';
+                    @endphp
                     <div class="mascota-card">
                         <div class="img-box">
-                            <img src="{{ $mascota->imagen ? asset($mascota->imagen) : asset('img/logo.jpeg') }}" alt="{{ $mascota->nombre_mascota }}">
+                            <img src="{{ $imgUrl }}"
+                                 data-fallback="{{ $fallbackImg }}"
+                                 onerror="this.onerror=null; this.src=this.dataset.fallback;"
+                                 alt="{{ $mascota->nombre_mascota }}">
                             <span class="badge-especie"><i class="fa-solid fa-paw"></i> {{ $mascota->especie }}</span>
                         </div>
                         <div class="mascota-info">
@@ -134,23 +50,30 @@
                                 <li><strong>Edad:</strong> {{ $mascota->edad_aproximada ?? 'No especificada' }}</li>
                                 <li><strong>Estado:</strong> {{ $mascota->estado_adopcion }}</li>
                                 @if($mascota->descripcion)
-                                    <li><strong>Salud/Nota:</strong> {{ $mascota->descripcion }}</li>
+                                    <li><strong>Salud/Nota:</strong> {{ \Illuminate\Support\Str::limit($mascota->descripcion, 65) }}</li>
                                 @endif
                             </ul>
 
                             @if($mascota->estado_adopcion === 'Disponible')
-                                <button type="button" class="btn-adoptar" data-nombre="{{ $mascota->nombre_mascota }}" data-id="{{ $mascota->id }}">
+                                <button type="button" class="btn-adoptar btn-ver-ficha-mascota"
+                                    data-id="{{ $mascota->id }}"
+                                    data-nombre="{{ $mascota->nombre_mascota }}"
+                                    data-especie="{{ $mascota->especie }}"
+                                    data-raza="{{ $mascota->raza ?? 'Mestizo' }}"
+                                    data-edad="{{ $mascota->edad_aproximada ?? 'No especificada' }}"
+                                    data-sede="Sede Animapp Engativá - Bogotá"
+                                    data-imagen="{{ $imgUrl }}"
+                                    data-descripcion="{{ $descDetalle }}">
                                     <i class="fa-solid fa-heart"></i> ¡Quiero Adoptar a {{ $mascota->nombre_mascota }}!
                                 </button>
                             @else
-                                <button type="button" class="btn-adoptar" disabled style="background-color: #6c757d; cursor: not-allowed;">
+                                <button type="button" class="btn-adoptar btn-adoptar-disabled" disabled>
                                     <i class="fa-solid fa-clock"></i> {{ $mascota->estado_adopcion }}
                                 </button>
                             @endif
                         </div>
                     </div>
                 @empty
-                    <!-- Catálogo base de referencia (Bruno, Mia, Tambor, Luna) -->
                     <div class="mascota-card">
                         <div class="img-box">
                             <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=500&auto=format&fit=crop" alt="Perro Bruno">
@@ -165,7 +88,15 @@
                                 <li><strong>Sexo:</strong> Macho (Esterilizado)</li>
                                 <li><strong>Salud:</strong> Vacunas al día y desparasitado</li>
                             </ul>
-                            <button type="button" class="btn-adoptar" data-nombre="Bruno" data-id="">
+                            <button type="button" class="btn-adoptar btn-ver-ficha-mascota"
+                                data-id=""
+                                data-nombre="Bruno"
+                                data-especie="Perro"
+                                data-raza="Criollo Mediano"
+                                data-edad="2 Años"
+                                data-sede="Fundación Huellitas Engativá"
+                                data-imagen="https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=500&auto=format&fit=crop"
+                                data-descripcion="Macho esterilizado de 2 años, muy noble, juguetón y sociable con personas. Tiene esquema completo de vacunas y desparasitación al día.">
                                 <i class="fa-solid fa-heart"></i> ¡Quiero Adoptar a Bruno!
                             </button>
                         </div>
@@ -185,48 +116,16 @@
                                 <li><strong>Sexo:</strong> Hembra (Esterilizada)</li>
                                 <li><strong>Salud:</strong> Triple felina al día</li>
                             </ul>
-                            <button type="button" class="btn-adoptar" data-nombre="Mia" data-id="">
+                            <button type="button" class="btn-adoptar btn-ver-ficha-mascota"
+                                data-id=""
+                                data-nombre="Mia"
+                                data-especie="Gato"
+                                data-raza="Doméstico Pelo Corto"
+                                data-edad="8 Meses"
+                                data-sede="Fundación San Francisco Bogotá"
+                                data-imagen="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=500&auto=format&fit=crop"
+                                data-descripcion="Gatita de 8 meses, esterilizada, tranquila y cariñosa. Ideal para apartamento con mallas de protección. Triple felina y desparasitación vigentes.">
                                 <i class="fa-solid fa-heart"></i> ¡Quiero Adoptar a Mia!
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="mascota-card">
-                        <div class="img-box">
-                            <img src="https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?q=80&w=500&auto=format&fit=crop" alt="Conejo Tambor">
-                            <span class="badge-especie"><i class="fa-solid fa-paw"></i> Conejo</span>
-                        </div>
-                        <div class="mascota-info">
-                            <h3 class="mascota-nombre">Tambor</h3>
-                            <p class="fundacion-tag"><i class="fa-solid fa-location-dot"></i> Rescate Silvestre & Exóticos</p>
-                            <ul class="mascota-detalles">
-                                <li><strong>Edad:</strong> 1 Año</li>
-                                <li><strong>Tamaño:</strong> Pequeño</li>
-                                <li><strong>Sexo:</strong> Macho</li>
-                                <li><strong>Salud:</strong> Chequeo veterinario completo</li>
-                            </ul>
-                            <button type="button" class="btn-adoptar" data-nombre="Tambor" data-id="">
-                                <i class="fa-solid fa-heart"></i> ¡Quiero Adoptar a Tambor!
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="mascota-card">
-                        <div class="img-box">
-                            <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?q=80&w=500&auto=format&fit=crop" alt="Perra Luna">
-                            <span class="badge-especie"><i class="fa-solid fa-dog"></i> Perro</span>
-                        </div>
-                        <div class="mascota-info">
-                            <h3 class="mascota-nombre">Luna</h3>
-                            <p class="fundacion-tag"><i class="fa-solid fa-location-dot"></i> Amigos Peludos Calle 80</p>
-                            <ul class="mascota-detalles">
-                                <li><strong>Edad:</strong> 3 Años</li>
-                                <li><strong>Tamaño:</strong> Grande</li>
-                                <li><strong>Sexo:</strong> Hembra (Esterilizada)</li>
-                                <li><strong>Salud:</strong> Carné completo y microchip</li>
-                            </ul>
-                            <button type="button" class="btn-adoptar" data-nombre="Luna" data-id="">
-                                <i class="fa-solid fa-heart"></i> ¡Quiero Adoptar a Luna!
                             </button>
                         </div>
                     </div>
@@ -247,52 +146,50 @@
                     <div class="paso-item">
                         <div class="paso-numero">1</div>
                         <div class="paso-contenido">
-                            <h4>Formulario de Idoneidad (30 pts)</h4>
-                            <p>Completa la plantilla oficial de valoración integral en el sistema.</p>
+                            <h4>Conoce a tu Mascota</h4>
+                            <p>Revisa su ficha detallada, personalidad y requerimientos de cuidado.</p>
                         </div>
                     </div>
 
                     <div class="paso-item">
                         <div class="paso-numero">2</div>
                         <div class="paso-contenido">
-                            <h4>Entrevista Presencial</h4>
-                            <p>Charla breve en la veterinaria o con la fundación para resolver dudas sobre el cuidado.</p>
+                            <h4>Formulario de Hogar</h4>
+                            <p>Cuéntanos sobre tu entorno, rutinas y experiencia para asegurar compatibilidad.</p>
                         </div>
                     </div>
 
                     <div class="paso-item">
                         <div class="paso-numero">3</div>
                         <div class="paso-contenido">
-                            <h4>Visita de Verificación</h4>
-                            <p>El administrador programará una visita domiciliaria para garantizar seguridad y bienestar.</p>
+                            <h4>Entrevista y Visita</h4>
+                            <p>Nuestro equipo coordinará contigo una visita de verificación y bienestar.</p>
                         </div>
                     </div>
 
                     <div class="paso-item">
                         <div class="paso-numero">4</div>
                         <div class="paso-contenido">
-                            <h4>Dictamen Final & Entrega</h4>
-                            <p><strong>25–30 pts:</strong> Aprobado.<br>
-                            <strong>18–24 pts:</strong> Aprobado con condiciones.<br>
-                            <strong>&lt; 18 pts:</strong> No aprobado.</p>
+                            <h4>Aprobación y Entrega</h4>
+                            <p>Una vez aprobada la solicitud, tu nueva mascota pasará a formar parte de tu familia.</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="pasos-box" style="margin-top: 20px;">
+            <div class="pasos-box pasos-box-secundario">
                 <div class="pasos-header">
                     <h3><i class="fa-solid fa-hand-holding-heart"></i> ¿Quieres ayudar sin adoptar?</h3>
                     <p>Existen otras formas valiosas de apoyar a nuestros peludos rescatados:</p>
                 </div>
 
-                <div style="padding: 10px 0;">
-                    <div style="margin-bottom: 15px;">
-                        <h4 style="font-size: 1rem; color: #005f73; margin-bottom: 5px;"><i class="fa-solid fa-box-open"></i> Apadrinar o Donar</h4>
-                        <p style="font-size: 0.9rem; color: #555; margin-bottom: 10px;">Contribuye con su alimentación, vacunación o suministros físicos.</p>
+                <div class="apoyo-contenido">
+                    <div class="apoyo-bloque">
+                        <h4><i class="fa-solid fa-box-open"></i> Apadrinar o Donar</h4>
+                        <p>Contribuye con su alimentación, vacunación o suministros físicos.</p>
                         
-                        <label for="periodo-aporte" style="display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 5px;">Selecciona tu tipo de aporte:</label>
-                        <select id="periodo-aporte" name="periodo_aporte" style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc; margin-bottom: 10px;">
+                        <label for="periodo-aporte" class="label-aporte">Selecciona tu tipo de aporte:</label>
+                        <select id="periodo-aporte" name="periodo_aporte" class="select-aporte">
                             <optgroup label="Apadrinamiento monetario">
                                 <option value="7">7 días ($30.000 COP)</option>
                                 <option value="15">15 días ($60.000 COP)</option>
@@ -305,17 +202,17 @@
                                 <option value="otro">Otro tipo de donación física</option>
                             </optgroup>
                         </select>
-                        <button type="button" id="btn-apadrinar" class="btn-adoptar" style="width: 100%; padding: 10px; background-color: #005f73; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                        <button type="button" id="btn-apadrinar" class="btn-adoptar btn-apadrinar-full">
                             Continuar con el aporte
                         </button>
                     </div>
 
-                    <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+                    <hr class="separador-apoyo">
 
-                    <div>
-                        <h4 style="font-size: 1rem; color: #005f73; margin-bottom: 5px;"><i class="fa-solid fa-users"></i> Ser Voluntario</h4>
-                        <p style="font-size: 0.9rem; color: #555; margin-bottom: 10px;">Apóyanos en jornadas de adopción, bienestar animal, eventos y logística en la sede.</p>
-                        <button type="button" id="btn-voluntario" class="btn-adoptar" style="width: 100%; padding: 10px; background-color: #2a9d8f; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                    <div class="apoyo-bloque">
+                        <h4><i class="fa-solid fa-users"></i> Ser Voluntario</h4>
+                        <p>Apóyanos en jornadas de adopción, bienestar animal, eventos y logística en la sede.</p>
+                        <button type="button" id="btn-voluntario" class="btn-adoptar btn-voluntario-full">
                             Quiero ser voluntario
                         </button>
                     </div>
@@ -325,15 +222,68 @@
 
     </main>
 
-    <!-- MODAL OFICIAL: PLANTILLA DE EVALUACIÓN Y PUNTUACIÓN PARA ADOPCIÓN (30 PUNTOS) -->
+    <!-- MODAL 1: FICHA AMPLIADA DE LA MASCOTA ANTES DEL FORMULARIO (REQ. 13) -->
+    <div id="modal-detalle-mascota" class="modal-adopcion-backdrop">
+        <div class="modal-adopcion-card modal-ficha-ampliada">
+            <div class="modal-adopcion-header">
+                <h2><i class="fa-solid fa-paw"></i> Conoce a <span id="ficha-nombre-titulo">Mascota</span></h2>
+                <button type="button" class="btn-cerrar-modal" id="btn-cerrar-ficha">Cerrar</button>
+            </div>
+
+            <div class="ficha-ampliada-grid">
+                <div class="ficha-ampliada-foto">
+                    <img id="ficha-imagen" src="{{ asset('img/logo.jpeg') }}" alt="Foto de mascota">
+                    <span class="ficha-badge-estado"><i class="fa-solid fa-circle-check"></i> Disponible para Adopción</span>
+                </div>
+                <div class="ficha-ampliada-datos">
+                    <h3 id="ficha-nombre">Mascota</h3>
+                    <p class="ficha-sede"><i class="fa-solid fa-location-dot"></i> <span id="ficha-sede">Sede Animapp</span></p>
+
+                    <div class="ficha-tags-grid">
+                        <div class="ficha-tag-item">
+                            <span>Especie</span>
+                            <strong id="ficha-especie">-</strong>
+                        </div>
+                        <div class="ficha-tag-item">
+                            <span>Raza</span>
+                            <strong id="ficha-raza">-</strong>
+                        </div>
+                        <div class="ficha-tag-item">
+                            <span>Edad Aproximada</span>
+                            <strong id="ficha-edad">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="ficha-historia-box">
+                        <h4><i class="fa-solid fa-heart-pulse"></i> Salud, Temperamento e Historia</h4>
+                        <p id="ficha-descripcion"></p>
+                    </div>
+
+                    <div class="ficha-compromiso-nota">
+                        <i class="fa-solid fa-shield-heart"></i>
+                        <span>La adopción es un compromiso de amor y cuidado responsable para toda su vida.</span>
+                    </div>
+
+                    <div class="ficha-acciones">
+                        <button type="button" class="btn-cerrar-modal" id="btn-volver-catalogo">Seguir viendo mascotas</button>
+                        <button type="button" class="btn-adoptar btn-continuar-formulario" id="btn-abrir-formulario-adopcion">
+                            <i class="fa-solid fa-file-signature"></i> Continuar al Formulario de Adopción
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: FORMULARIO DE ADOPCIÓN SIN PUNTAJES VISIBLES Y CON PREGUNTAS DINÁMICAS -->
     <div id="modal-evaluacion-adopcion"
         class="modal-adopcion-backdrop"
         data-logueado="{{ Auth::check() ? '1' : '0' }}"
         data-login-url="{{ route('login') }}">
         <div class="modal-adopcion-card">
             <div class="modal-adopcion-header">
-                <h2><i class="fa-solid fa-clipboard-check"></i> Evaluación de Adopción: <span id="modal-nombre-mascota">Mascota</span></h2>
-                <button type="button" class="btn-cerrar-modal" id="btn-cerrar-modal">X Cerrar</button>
+                <h2><i class="fa-solid fa-clipboard-check"></i> Solicitud de Adopción: <span id="modal-nombre-mascota">Mascota</span></h2>
+                <button type="button" class="btn-cerrar-modal" id="btn-cerrar-modal">Cerrar</button>
             </div>
 
             <form action="{{ route('adopcion.solicitar') }}" method="POST" id="form-evaluacion-30">
@@ -345,7 +295,7 @@
                 <div class="eval-grid-2">
                     <div class="eval-field">
                         <label>Solicitante / Adoptante</label>
-                        <input type="text" value="{{ Auth::check() ? Auth::user()->nombre : '' }}" readonly style="background: #f1f3f5;">
+                        <input type="text" value="{{ Auth::check() ? Auth::user()->nombre : '' }}" readonly class="input-readonly">
                     </div>
                     <div class="eval-field">
                         <label>Documento de Identidad *</label>
@@ -357,118 +307,153 @@
                     </div>
                 </div>
 
-                <div class="eval-section-title">2. Requisitos Básicos (Verificación Obligatoria Excluyente)</div>
+                <div class="eval-section-title">2. Compromisos de Adopción Responsable</div>
                 <div class="eval-grid-2">
                     <div class="eval-field">
                         <label>¿Cuenta con documento de identidad vigente? *</label>
-                        <select name="req_documento" class="req-basico" required>
-                            <option value="Si">Sí</option>
+                        <select name="req_documento" required>
+                            <option value="Si">Sí, cuento con documento vigente</option>
                             <option value="No">No</option>
                         </select>
                     </div>
                     <div class="eval-field">
                         <label>¿Cuenta con comprobante de domicilio actual? *</label>
-                        <select name="req_domicilio" class="req-basico" required>
-                            <option value="Si">Sí</option>
+                        <select name="req_domicilio" required>
+                            <option value="Si">Sí, cuento con comprobante</option>
                             <option value="No">No</option>
                         </select>
                     </div>
                     <div class="eval-field">
                         <label>¿Acepta entrevista y visita domiciliaria previa? *</label>
-                        <select name="req_visita" class="req-basico" required>
-                            <option value="Si">Sí</option>
+                        <select name="req_visita" required>
+                            <option value="Si">Sí, estoy de acuerdo</option>
                             <option value="No">No</option>
                         </select>
                     </div>
                     <div class="eval-field">
-                        <label>¿Disposición para firma de contrato y seguimiento? *</label>
-                        <select name="req_contrato" class="req-basico" required>
-                            <option value="Si">Sí</option>
+                        <label>¿Está dispuesto/a a firmar contrato y seguimiento? *</label>
+                        <select name="req_contrato" required>
+                            <option value="Si">Sí, acepto el seguimiento</option>
                             <option value="No">No</option>
                         </select>
                     </div>
                 </div>
 
-                <div class="eval-section-title">3. Matriz de Evaluación Puntuada (6 Categorías × 5 pts = 30 pts)</div>
+                <div class="eval-section-title">3. Cuéntanos sobre tu Hogar y Rutina</div>
 
+                <!-- Pregunta 1 + Condicional Vivienda -->
                 <div class="eval-field">
-                    <label>1. Entorno y Vivienda (Máx. 5 pts) *</label>
-                    <small>¿El espacio es seguro (rejas, balcones protegidos, cerramientos) y cuenta con autorización explícita para mascotas?</small>
-                    <select name="c1_entorno" class="criterio-score" required>
-                        <option value="5">5 pts - Excelente: Vivienda propia o con autorización escrita y totalmente segura/protegida</option>
-                        <option value="4">4 pts - Bueno: Segura, requiere ajuste menor de cerramiento</option>
-                        <option value="3">3 pts - Aceptable: Espacio mínimo adecuado, requiere recomendaciones</option>
-                        <option value="2">2 pts - Deficiente: Riesgos moderados en balcones/puertas o sin permiso claro</option>
-                        <option value="1">1 pt - Inadecuado: No cumple condiciones mínimas o prohíben mascotas</option>
+                    <label>1. Entorno y Vivienda *</label>
+                    <small>Describe el tipo de vivienda donde vivirá la mascota y sus condiciones de seguridad.</small>
+                    <select name="c1_entorno" id="select-c1-entorno" required>
+                        <option value="5">Casa propia con patio o cerramiento totalmente seguro y protegido</option>
+                        <option value="4">Apartamento o vivienda con autorización escrita para tener mascotas</option>
+                        <option value="3">Apartamento o vivienda en arriendo (requiere instalar mallas o cerramientos)</option>
+                        <option value="2">Vivienda compartida sin autorización confirmada aún</option>
+                        <option value="1">En el lugar donde vivo actualmente no permiten mascotas</option>
+                    </select>
+
+                    <div id="extra-c1-vivienda" class="pregunta-condicional" hidden>
+                        <label for="detalle_vivienda"><i class="fa-solid fa-house-lock"></i> Seguridad en apartamento / arriendo:</label>
+                        <input type="text" id="detalle_vivienda" name="detalle_vivienda" placeholder="Ej: Cuento con permiso del propietario y mallas en ventanas/balcón">
+                    </div>
+                </div>
+
+                <!-- Pregunta 2 + Condicional Familia -->
+                <div class="eval-field">
+                    <label>2. Situación Familiar *</label>
+                    <small>¿Todas las personas que habitan en el hogar están de acuerdo con la adopción?</small>
+                    <select name="c2_familia" id="select-c2-familia" required>
+                        <option value="5">Todos en casa están 100% de acuerdo y no hay alergias</option>
+                        <option value="4">Acuerdo familiar completo; convivirá con niños bajo supervisión adulta</option>
+                        <option value="3">La mayoría está de acuerdo, falta conversar con un miembro del hogar</option>
+                        <option value="2">Alguien en casa presenta alergias leves pero controlables</option>
+                        <option value="1">Hay desacuerdo en el hogar o alergias respiratorias severas</option>
+                    </select>
+
+                    <div id="extra-c2-familia" class="pregunta-condicional" hidden>
+                        <label for="detalle_familia"><i class="fa-solid fa-people-roof"></i> Detalles de convivencia en el hogar:</label>
+                        <input type="text" id="detalle_familia" name="detalle_familia" placeholder="Ej: Hay un niño de 7 años acostumbrado a convivir con animales">
+                    </div>
+                </div>
+
+                <!-- Pregunta 3 + Condicional Tiempo -->
+                <div class="eval-field">
+                    <label>3. Estilo de Vida y Disponibilidad de Tiempo *</label>
+                    <small>¿Cuánto tiempo pasará sola la mascota al día y cómo serán sus paseos y compañía?</small>
+                    <select name="c3_tiempo" id="select-c3-tiempo" required>
+                        <option value="5">Menos de 4 horas sola al día; tendrá paseos diarios y compañía constante</option>
+                        <option value="4">Entre 4 y 6 horas sola al día con rutinas activas aseguradas</option>
+                        <option value="3">Entre 6 y 8 horas sola por trabajo, compensado con paseos y juegos</option>
+                        <option value="2">Más de 8 horas sola al día</option>
+                        <option value="1">Viajo con frecuencia y aún no tengo definido quién la cuidaría</option>
+                    </select>
+
+                    <div id="extra-c3-tiempo" class="pregunta-condicional" hidden>
+                        <label for="detalle_tiempo"><i class="fa-solid fa-clock"></i> Plan de cuidado durante tus ausencias o viajes:</label>
+                        <input type="text" id="detalle_tiempo" name="detalle_tiempo" placeholder="Ej: Un familiar la acompaña en la tarde o contará con paseador/guardería">
+                    </div>
+                </div>
+
+                <!-- Pregunta 4 -->
+                <div class="eval-field">
+                    <label>4. Estabilidad para su Cuidado y Salud *</label>
+                    <small>¿Cuentas con disponibilidad económica para alimentación balanceada, vacunas, desparasitación y urgencias?</small>
+                    <select name="c4_economica" required>
+                        <option value="5">Sí, cuento con presupuesto estable y respaldo para emergencias veterinarias</option>
+                        <option value="4">Sí, puedo cubrir sin dificultad su alimentación, vacunas y controles</option>
+                        <option value="3">Puedo cubrir sus gastos básicos mensuales con presupuesto ajustado</option>
+                        <option value="2">Mis ingresos son variables actualmente</option>
+                        <option value="1">En este momento no cuento con presupuesto fijo para su manutención</option>
                     </select>
                 </div>
 
+                <!-- Pregunta 5 + Condicional Primerizo -->
                 <div class="eval-field">
-                    <label>2. Situación Familiar (Máx. 5 pts) *</label>
-                    <small>¿Todos los miembros del hogar están de acuerdo y se evaluó convivencia con niños o alergias?</small>
-                    <select name="c2_familia" class="criterio-score" required>
-                        <option value="5">5 pts - Excelente: 100% acuerdo familiar, sin alergias ni riesgos de convivencia</option>
-                        <option value="4">4 pts - Bueno: Acuerdo general con supervisión en niños menores</option>
-                        <option value="3">3 pts - Aceptable: Requiere acuerdo explícito de un miembro del hogar</option>
-                        <option value="2">2 pts - Deficiente: Dudas o antecedentes de alergias leves sin control</option>
-                        <option value="1">1 pt - Inadecuado: Desacuerdo familiar o alergias severas</option>
+                    <label>5. Experiencia con Mascotas *</label>
+                    <small>Cuéntanos cuál ha sido tu experiencia previa cuidando animales de compañía.</small>
+                    <select name="c5_experiencia" id="select-c5-experiencia" required>
+                        <option value="5">He tenido mascotas anteriormente y conozco sus cuidados veterinarios</option>
+                        <option value="4">Es mi primera mascota (Primerizo/a) y me he informado sobre su cuidado</option>
+                        <option value="3">He cuidado mascotas de familiares ocasionalmente</option>
+                        <option value="2">Tengo poca experiencia pero quiero aprender</option>
+                        <option value="1">No he tenido experiencia ni tiempo para procesos de adaptación</option>
                     </select>
+
+                    <div id="extra-c5-primerizo" class="pregunta-condicional" hidden>
+                        <label for="detalle_primerizo"><i class="fa-solid fa-graduation-cap"></i> Como es tu primera mascota, ¿te gustaría recibir asesoría de adaptación con nuestro equipo?</label>
+                        <select id="detalle_primerizo" name="detalle_primerizo">
+                            <option value="Sí, me encantaría recibir guía de adaptación y cuidados">Sí, me encantaría recibir guía de adaptación y cuidados</option>
+                            <option value="Ya me asesoré con un veterinario, pero acepto recomendaciones">Ya me asesoré con un veterinario, pero acepto recomendaciones</option>
+                            <option value="Prefiero manejarlo por mi cuenta">Prefiero manejarlo por mi cuenta</option>
+                        </select>
+                    </div>
                 </div>
 
+                <!-- Pregunta 6 + Condicional Otras Mascotas -->
                 <div class="eval-field">
-                    <label>3. Estilo de Vida y Tiempo (Máx. 5 pts) *</label>
-                    <small>Tiempo que pasará sola la mascota al día, rutinas de paseo/juego y plan de cuidado en viajes.</small>
-                    <select name="c3_tiempo" class="criterio-score" required>
-                        <option value="5">5 pts - Excelente: Menos de 4h sola al día, paseos diarios y red de apoyo en viajes</option>
-                        <option value="4">4 pts - Bueno: 4 a 6h sola al día con rutinas activas aseguradas</option>
-                        <option value="3">3 pts - Aceptable: 6 a 8h sola, compensado con paseos y enriquecimiento</option>
-                        <option value="2">2 pts - Deficiente: Más de 8h sola al día sin apoyo definido</option>
-                        <option value="1">1 pt - Inadecuado: Sin tiempo disponible ni plan durante ausencias</option>
+                    <label>6. Otras Mascotas en Casa *</label>
+                    <small>Indícanos si actualmente convives con otros animales en tu hogar.</small>
+                    <select name="c6_otras_mascotas" id="select-c6-mascotas" required>
+                        <option value="5">No tengo otras mascotas actualmente; el hogar está 100% preparado para recibirla</option>
+                        <option value="4">Sí, tengo mascotas sociables, esterilizadas y con vacunas al día</option>
+                        <option value="3">Sí, tengo otra mascota y haremos adaptación gradual supervisada</option>
+                        <option value="2">Sí, tengo otra mascota pero tiene pendientes vacunas o esterilización</option>
+                        <option value="1">Tengo mascotas con antecedentes de territorialidad o agresividad</option>
                     </select>
-                </div>
 
-                <div class="eval-field">
-                    <label>4. Capacidad Económica (Máx. 5 pts) *</label>
-                    <small>Presupuesto estable para alimentación de calidad, vacunas, desparasitación y fondo de emergencias.</small>
-                    <select name="c4_economica" class="criterio-score" required>
-                        <option value="5">5 pts - Excelente: Presupuesto estable + fondo dedicado para emergencias veterinarias</option>
-                        <option value="4">4 pts - Bueno: Cubre alimentación, vacunas y controles periódicos sin dificultad</option>
-                        <option value="3">3 pts - Aceptable: Cubre gastos básicos, margen ajustado para imprevistos</option>
-                        <option value="2">2 pts - Deficiente: Ingresos inestables para mantener esquema preventivo</option>
-                        <option value="1">1 pt - Inadecuado: No cuenta con recursos para manutención básica</option>
-                    </select>
-                </div>
-
-                <div class="eval-field">
-                    <label>5. Experiencia y Compromiso (Máx. 5 pts) *</label>
-                    <small>Historial previo de tenencia responsable y compromiso de por vida (10–15+ años).</small>
-                    <select name="c5_experiencia" class="criterio-score" required>
-                        <option value="5">5 pts - Excelente: Experiencia previa positiva y compromiso total a largo plazo</option>
-                        <option value="4">4 pts - Bueno: Primerizo bien informado y dispuesto a educación/adaptación</option>
-                        <option value="3">3 pts - Aceptable: Experiencia básica, requiere guía en etapa de adaptación</option>
-                        <option value="2">2 pts - Deficiente: Poco conocimiento sobre cuidados de largo plazo</option>
-                        <option value="1">1 pt - Inadecuado: Antecedentes de abandono o falta de compromiso</option>
-                    </select>
-                </div>
-
-                <div class="eval-field">
-                    <label>6. Otras Mascotas / Preparación en el Hogar (Máx. 5 pts) *</label>
-                    <small>Si hay otros animales: ¿son sociables, esterilizados y vacunados? (Si no hay, puntuar según preparación).</small>
-                    <select name="c6_otras_mascotas" class="criterio-score" required>
-                        <option value="5">5 pts - Excelente: Mascotas actuales esterilizadas/vacunadas o hogar 100% preparado</option>
-                        <option value="4">4 pts - Bueno: Convivencia compatible con adaptación gradual</option>
-                        <option value="3">3 pts - Aceptable: Requiere completar refuerzo o esterilización previa</option>
-                        <option value="2">2 pts - Deficiente: Mascotas previas sin esquema sanitario al día</option>
-                        <option value="1">1 pt - Inadecuado: Riesgo sanitario o agresividad comprobada</option>
-                    </select>
+                    <div id="extra-c6-mascotas" class="pregunta-condicional" hidden>
+                        <label for="detalle_otras_mascotas"><i class="fa-solid fa-paw"></i> ¿Qué mascotas tienes actualmente (especie, edad y si están esterilizadas)?</label>
+                        <input type="text" id="detalle_otras_mascotas" name="detalle_otras_mascotas" placeholder="Ej: Una perrita criolla de 3 años esterilizada y muy juguetona">
+                    </div>
                 </div>
 
                 <div class="puntaje-live-box">
                     <div>
-                        <strong>Puntaje Calculado: <span id="live-puntos" style="color: #005f73; font-size: 1.15rem;">30</span> / 30 pts</strong><br>
-                        <small id="live-dictamen" style="font-weight: 700; color: #198754;">Dictamen Preliminar: APROBADO (25 a 30 pts)</small>
+                        <strong><i class="fa-solid fa-shield-heart"></i> Revisión por nuestro equipo de bienestar animal</strong><br>
+                        <small>Evaluaremos tus respuestas con cariño para asegurarnos de que sea el hogar ideal.</small>
                     </div>
-                    <button type="submit" class="btn-adoptar" style="margin: 0; padding: 12px 22px;">
+                    <button type="submit" class="btn-adoptar btn-enviar-solicitud">
                         <i class="fa-solid fa-paper-plane"></i> Enviar Solicitud de Adopción
                     </button>
                 </div>
@@ -480,82 +465,97 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const modal = document.getElementById('modal-evaluacion-adopcion');
-        const estaLogueado = modal.dataset.logueado === '1';
-        const urlLogin = modal.dataset.loginUrl;
-        const btnCerrar = document.getElementById('btn-cerrar-modal');
+        const modalFicha = document.getElementById('modal-detalle-mascota');
+        const modalForm = document.getElementById('modal-evaluacion-adopcion');
+        const estaLogueado = modalForm.dataset.logueado === '1';
+        const urlLogin = modalForm.dataset.loginUrl;
 
-        function recalcularPuntaje() {
-            let suma = 0;
-            document.querySelectorAll('.criterio-score').forEach(sel => {
-                suma += parseInt(sel.value || '0', 10);
-            });
+        let mascotaSeleccionada = { id: '', nombre: '' };
 
-            let cumpleBasicos = true;
-            document.querySelectorAll('.req-basico').forEach(req => {
-                if (req.value !== 'Si') cumpleBasicos = false;
-            });
-
-            document.getElementById('live-puntos').textContent = suma;
-            const dictamenEl = document.getElementById('live-dictamen');
-
-            if (!cumpleBasicos || suma < 18) {
-                dictamenEl.textContent = 'Dictamen Preliminar: NO APROBADO (Menos de 18 pts o incumple requisito básico)';
-                dictamenEl.style.color = '#dc3545';
-            } else if (suma >= 25) {
-                dictamenEl.textContent = 'Dictamen Preliminar: APROBADO (25 a 30 pts - Condiciones óptimas)';
-                dictamenEl.style.color = '#198754';
-            } else {
-                dictamenEl.textContent = 'Dictamen Preliminar: APROBADO CON CONDICIONES (18 a 24 pts)';
-                dictamenEl.style.color = '#d97706';
-            }
-        }
-
-        document.querySelectorAll('.criterio-score, .req-basico').forEach(el => {
-            el.addEventListener('change', recalcularPuntaje);
-        });
-
-        document.querySelectorAll('.btn-adoptar[data-nombre]').forEach(btn => {
+        // 1. Abrir Ficha Ampliada de la Mascota
+        document.querySelectorAll('.btn-ver-ficha-mascota').forEach(btn => {
             btn.addEventListener('click', () => {
-                const nombreMascota = btn.dataset.nombre;
-                const idMascota = btn.dataset.id;
+                mascotaSeleccionada = {
+                    id: btn.dataset.id || '',
+                    nombre: btn.dataset.nombre || 'Mascota'
+                };
 
-                if (!estaLogueado) {
-                    Swal.fire({
-                        title: "Inicia sesión para adoptar",
-                        text: "Debes tener una cuenta activa en Animapp para diligenciar la evaluación de adopción.",
-                        icon: "warning",
-                        showCancelButton: true,
-                        confirmButtonColor: "#005f73",
-                        cancelButtonColor: "#6c757d",
-                        confirmButtonText: "Iniciar sesión",
-                        cancelButtonText: "Cancelar"
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            window.location.href = urlLogin;
-                        }
-                    });
-                    return;
-                }
+                document.getElementById('ficha-nombre-titulo').textContent = mascotaSeleccionada.nombre;
+                document.getElementById('ficha-nombre').textContent = mascotaSeleccionada.nombre;
+                document.getElementById('ficha-sede').textContent = btn.dataset.sede || 'Sede Animapp';
+                document.getElementById('ficha-especie').textContent = btn.dataset.especie || '-';
+                document.getElementById('ficha-raza').textContent = btn.dataset.raza || 'Mestizo';
+                document.getElementById('ficha-edad').textContent = btn.dataset.edad || 'No especificada';
+                document.getElementById('ficha-imagen').src = btn.dataset.imagen;
+                document.getElementById('ficha-descripcion').textContent = btn.dataset.descripcion || '';
 
-                document.getElementById('modal-nombre-mascota').textContent = nombreMascota;
-                document.getElementById('input-mascota-id').value = idMascota || '';
-                document.getElementById('input-nombre-mascota').value = nombreMascota;
-                recalcularPuntaje();
-                modal.style.display = 'block';
+                modalFicha.style.display = 'block';
             });
         });
 
-        btnCerrar.addEventListener('click', () => {
-            modal.style.display = 'none';
+        document.getElementById('btn-cerrar-ficha').addEventListener('click', () => modalFicha.style.display = 'none');
+        document.getElementById('btn-volver-catalogo').addEventListener('click', () => modalFicha.style.display = 'none');
+
+        // 2. Pasar de la Ficha Ampliada al Formulario de Solicitud
+        document.getElementById('btn-abrir-formulario-adopcion').addEventListener('click', () => {
+            modalFicha.style.display = 'none';
+
+            if (!estaLogueado) {
+                Swal.fire({
+                    title: "Inicia sesión para adoptar",
+                    text: "Debes tener una cuenta activa en Animapp para enviar tu solicitud de adopción.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#005f73",
+                    cancelButtonColor: "#6c757d",
+                    confirmButtonText: "Iniciar sesión",
+                    cancelButtonText: "Cancelar"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = urlLogin;
+                    }
+                });
+                return;
+            }
+
+            document.getElementById('modal-nombre-mascota').textContent = mascotaSeleccionada.nombre;
+            document.getElementById('input-mascota-id').value = mascotaSeleccionada.id;
+            document.getElementById('input-nombre-mascota').value = mascotaSeleccionada.nombre;
+            actualizarPreguntasCondicionales();
+            modalForm.style.display = 'block';
         });
+
+        document.getElementById('btn-cerrar-modal').addEventListener('click', () => modalForm.style.display = 'none');
 
         window.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                modal.style.display = 'none';
-            }
+            if (e.target === modalFicha) modalFicha.style.display = 'none';
+            if (e.target === modalForm) modalForm.style.display = 'none';
         });
 
+        // 3. Preguntas Condicionales Dinámicas según lo que elija el usuario
+        function actualizarPreguntasCondicionales() {
+            const v1 = document.getElementById('select-c1-entorno').value;
+            document.getElementById('extra-c1-vivienda').hidden = !['4', '3', '2'].includes(v1);
+
+            const v2 = document.getElementById('select-c2-familia').value;
+            document.getElementById('extra-c2-familia').hidden = !['4', '3', '2'].includes(v2);
+
+            const v3 = document.getElementById('select-c3-tiempo').value;
+            document.getElementById('extra-c3-tiempo').hidden = !['3', '2', '1'].includes(v3);
+
+            const v5 = document.getElementById('select-c5-experiencia').value;
+            document.getElementById('extra-c5-primerizo').hidden = !['4', '3', '2'].includes(v5);
+
+            const v6 = document.getElementById('select-c6-mascotas').value;
+            document.getElementById('extra-c6-mascotas').hidden = !['4', '3', '2', '1'].includes(v6);
+        }
+
+        ['select-c1-entorno', 'select-c2-familia', 'select-c3-tiempo', 'select-c5-experiencia', 'select-c6-mascotas'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', actualizarPreguntasCondicionales);
+        });
+
+        // 4. Apadrinamiento y Voluntariado
         const btnApadrinar = document.getElementById('btn-apadrinar');
         if (btnApadrinar) {
             btnApadrinar.addEventListener('click', () => {

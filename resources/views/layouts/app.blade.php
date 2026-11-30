@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ asset('css/encabezado.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pie.css') }}">
     @stack('styles')
-    <!-- Font Awesome para íconos -->
+    <!-- Font Awesome para Íconos -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- SweetAlert2 CDN -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -61,11 +61,11 @@
                     </div>
                     <div class="dropdown-column">
                         <h4>Servicios Médicos</h4>
-                        <a href="{{ route('salud') }}">Salud Veterinaria</a>
+                        <a href="{{ route('salud') }}">Consulta Médica</a>
                     </div>
                     <div class="dropdown-column">
                         <h4>Servicios Complementarios</h4>
-                        <a href="{{ route('vacunacion') }}">Vacunación</a>
+                        <a href="{{ route('vacunacion') }}">Vacunación y Desparasitación</a>
                         <a href="{{ route('citas') }}">Citas</a>
                         <a href="{{ route('guarderia') }}">Guardería</a>
                     </div>
@@ -73,7 +73,6 @@
             </li>
             <li><a href="{{ route('tienda') }}" class="{{ request()->routeIs('tienda') ? 'active' : '' }}">Tienda</a></li>
             <li><a href="{{ route('adopcion') }}" class="{{ request()->routeIs('adopcion') ? 'active' : '' }}">Adopción</a></li>
-            <!-- BOTÓN MI PERFIL FUNCIONAL: Redirige al Dashboard del rol o al Login si no hay sesión -->
             <li><a href="{{ route('mi.perfil') }}">Mi perfil</a></li>
         </ul>
     </nav>

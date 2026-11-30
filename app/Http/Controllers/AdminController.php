@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cita;
 use App\Models\Mascota;
+use App\Models\MascotaCliente;
 use App\Models\Producto;
 use App\Models\Reporte;
 use App\Models\SolicitudAdopcion;
@@ -22,7 +24,9 @@ class AdminController extends Controller
 
         $usuariosPendientes = User::where('estado_cuenta', 'pendiente_aprobacion')->get();
         $listaUsuarios = User::orderBy('id', 'desc')->take(15)->get();
-        $clientes = User::where('rol', 'cliente')->get();
+        $clientes = User::with('mascotas')->where('rol', 'cliente')->get();
+        $mascotasClientes = MascotaCliente::with('cliente')->orderBy('id', 'desc')->get();
+        $citas = Cita::with(['cliente', 'mascotaCliente'])->orderBy('fecha_cita', 'desc')->get();
         $productosBajos = Producto::whereColumn('stock_actual', '<=', 'stock_minimo')->get();
         $productos = Producto::orderBy('id', 'desc')->get();
         $mascotas = Mascota::orderBy('id', 'desc')->get();
@@ -33,8 +37,9 @@ class AdminController extends Controller
         return view('dashboards.admin.administrador', compact(
             'totalUsuarios', 'pendientesAprobacion', 'faltantesInventario',
             'totalProductos', 'mascotasAdopcion', 'usuariosPendientes',
-            'listaUsuarios', 'clientes', 'productosBajos', 'productos',
-            'mascotas', 'vacunaciones', 'reportes', 'solicitudesAdopcion'
+            'listaUsuarios', 'clientes', 'mascotasClientes', 'citas',
+            'productosBajos', 'productos', 'mascotas', 'vacunaciones',
+            'reportes', 'solicitudesAdopcion'
         ));
     }
 

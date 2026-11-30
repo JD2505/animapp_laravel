@@ -193,3 +193,65 @@
         grid-template-columns: 1fr;
     }
 }
+.alerta-error-cita {
+    background: #f8d7da;
+    color: #842029;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+}
+
+.texto-horario-cita {
+    color: #555;
+    font-size: 0.8rem;
+    display: block;
+    margin-top: 4px;
+}
+.form-citas textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #cfd8dc;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.form-citas textarea:focus {
+    outline: none;
+    border-color: #005f73;
+}
+.aviso-sin-mascotas {
+    background-color: #fff8e6;
+    border: 1.5px solid #ffd166;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    margin-top: 10px;
+}
+
+.aviso-sin-mascotas i.fa-paw {
+    font-size: 2rem;
+    color: #005f73;
+    margin-bottom: 8px;
+}
+
+.aviso-sin-mascotas h4 {
+    color: #005f73;
+    margin: 6px 0;
+    font-size: 1.1rem;
+}
+
+.aviso-sin-mascotas p {
+    color: #555;
+    font-size: 0.92rem;
+    margin-bottom: 14px;
+}
+
+.btn-ir-registrar-mascota {
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+}

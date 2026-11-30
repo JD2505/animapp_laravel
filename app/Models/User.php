@@ -13,15 +13,24 @@ class User extends Authenticatable
     public $timestamps = false;
 
     protected $fillable = [
-        'nombre',
-        'correo',
-        'password',
-        'rol',
-        'archivo_soporte',
-        'estado_cuenta',
-    ];
+    'nombre',
+    'tipo_documento',
+    'numero_documento',
+    'telefono',
+    'fecha_nacimiento',
+    'correo',
+    'password',
+    'rol',
+    'archivo_soporte',
+    'estado_cuenta',
+];
 
     protected $hidden = [
         'password',
     ];
+
+    public function mascotas()
+    {
+        return $this->hasMany(MascotaCliente::class, 'cliente_id');
+    }
 }
