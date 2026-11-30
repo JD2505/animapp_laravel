@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Administrador - Animapp</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('img/logo.jpeg') }}">
+    <link rel="icon" href="{{ asset('img/logo.jpeg?v=2') }}">
     <link rel="stylesheet" href="{{ asset('css/encabezado.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pie.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/administrador.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     <link rel="stylesheet" href="{{ asset('css/modulos_operativos.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -17,7 +17,7 @@
     <header class="top-header">
         <div class="logo-container">
             <a href="{{ route('inicio') }}" class="brand-link-header">
-                <img src="{{ asset('img/logo.jpeg') }}" alt="Logo Animapp" class="logo-img">
+                <img src="{{ asset('img/logo.jpeg?v=2') }}" alt="Logo Animapp" class="logo-img">
                 <span class="logo-text">Animapp</span>
             </a>
         </div>

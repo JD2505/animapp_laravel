@@ -64,7 +64,7 @@
                     <div class="producto-card">
                         <span class="badge-categoria">{{ $producto->categoria ?? 'General' }}</span>
                         <div class="img-box">
-                            <img src="{{ $producto->imagen ? asset($producto->imagen) : asset('img/logo.jpeg') }}" alt="{{ $producto->nombre }}">
+                            <img src="{{ $producto->imagen ? asset($producto->imagen) : asset('img/logo.jpeg?v=2') }}" alt="{{ $producto->nombre }}">
                         </div>
                         <div class="producto-info">
                             <span class="especie-tag">
@@ -90,7 +90,7 @@
                                     data-nombre="{{ $producto->nombre }}"
                                     data-precio="{{ $producto->precio }}"
                                     data-stock="{{ $producto->stock_actual }}"
-                                    data-imagen="{{ $producto->imagen ? asset($producto->imagen) : asset('img/logo.jpeg') }}">
+                                    data-imagen="{{ $producto->imagen ? asset($producto->imagen) : asset('img/logo.jpeg?v=2') }}">
                                     <i class="fa-solid fa-cart-plus"></i> Agregar
                                 </button>
                             </div>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de Cliente - Animapp</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('img/logo.jpeg') }}">
+    <link rel="icon" href="{{ asset('img/logo.jpeg?v=2') }}">
     <link rel="stylesheet" href="{{ asset('css/encabezado.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pie.css') }}">
     <link rel="stylesheet" href="{{ asset('css/cliente.css') }}">
@@ -17,7 +17,7 @@
     <header class="top-header">
         <div class="logo-container">
             <a href="{{ route('inicio') }}" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
-                <img src="{{ asset('img/logo.jpeg') }}" alt="Logo Animapp" class="logo-img">
+                <img src="{{ asset('img/logo.jpeg?v=2') }}" alt="Logo Animapp" class="logo-img">
                 <span class="logo-text">Animapp</span>
             </a>
         </div>
@@ -176,7 +176,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @php $fallbackImg = asset('img/logo.jpeg'); @endphp
+                        @php $fallbackImg = asset('img/logo.jpeg?v=2'); @endphp
                         @forelse($misMascotas as $m)
                             @php $esInactiva = ($m->estado === 'Inactiva'); @endphp
                             <tr class="{{ $esInactiva ? 'fila-mascota-inactiva' : '' }}">

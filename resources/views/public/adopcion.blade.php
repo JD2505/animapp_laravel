@@ -26,7 +26,7 @@
             </div>
 
             <div class="grid-mascotas">
-                @php $fallbackImg = asset('img/logo.jpeg'); @endphp
+                @php $fallbackImg = asset('img/logo.jpeg?v=2'); @endphp
 
                 @forelse($mascotas as $mascota)
                     @php
@@ -232,7 +232,7 @@
 
             <div class="ficha-ampliada-grid">
                 <div class="ficha-ampliada-foto">
-                    <img id="ficha-imagen" src="{{ asset('img/logo.jpeg') }}" alt="Foto de mascota">
+                    <img id="ficha-imagen" src="{{ asset('img/logo.jpeg?v=2') }}" alt="Foto de mascota">
                     <span class="ficha-badge-estado"><i class="fa-solid fa-circle-check"></i> Disponible para Adopción</span>
                 </div>
                 <div class="ficha-ampliada-datos">

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de Auxiliar - Animapp</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('img/logo.jpeg') }}">
+    <link rel="icon" href="{{ asset('img/logo.jpeg?v=2') }}">
     <link rel="stylesheet" href="{{ asset('css/encabezado.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pie.css') }}">
     <link rel="stylesheet" href="{{ asset('css/auxi.css') }}">
@@ -17,7 +17,7 @@
     <header class="top-header">
         <div class="logo-container">
             <a href="{{ route('inicio') }}" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
-                <img src="{{ asset('img/logo.jpeg') }}" alt="Logo Animapp" class="logo-img">
+                <img src="{{ asset('img/logo.jpeg?v=2') }}" alt="Logo Animapp" class="logo-img">
                 <span class="logo-text">Animapp</span>
             </a>
         </div>
@@ -39,10 +39,10 @@
         <aside class="sidebar">
             <ul class="sidebar-menu">
                 <li><a href="#resumen" class="active"><i class="fa-solid fa-chart-line"></i> Resumen General</a></li>
-                <li><a href="#gestion-vacunacion"><i class="fa-solid fa-syringe"></i> Vacunación y Desparasitación</a></li>
-                <li><a href="#gestion-reportes"><i class="fa-solid fa-file-medical"></i> Emitir Reportes</a></li>
-                <li><a href="#gestion-mascotas"><i class="fa-solid fa-paw"></i> Mascotas Adopción</a></li>
-                <li><a href="#gestion-productos"><i class="fa-solid fa-store"></i> Productos Tienda</a></li>
+                <li><a href="#modulo-vacunacion"><i class="fa-solid fa-syringe"></i> Vacunación y Desparasitación</a></li>
+                <li><a href="#modulo-reportes"><i class="fa-solid fa-file-medical"></i> Emitir Reportes</a></li>
+                <li><a href="#modulo-mascotas"><i class="fa-solid fa-paw"></i> Mascotas Adopción</a></li>
+                <li><a href="#modulo-productos"><i class="fa-solid fa-store"></i> Productos Tienda</a></li>
             </ul>
         </aside>
 

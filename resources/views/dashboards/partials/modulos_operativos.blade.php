@@ -1,6 +1,6 @@
 @php
     $esVeterinario = Auth::user()->rol === 'veterinario';
-    $fallbackImg = asset('img/logo.jpeg');
+    $fallbackImg = asset('img/logo.jpeg?v=2');
 @endphp
 
 <!-- 1. MÓDULO VACUNACIÓN Y DESPARASITACIÓN -->

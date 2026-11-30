@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Inicio - Animapp')</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('img/logo.jpeg') }}">
+    <link rel="icon" href="{{ asset('img/logo.jpeg?v=2') }}">
     <!-- Hojas de estilos vinculadas -->
     <link rel="stylesheet" href="{{ asset('css/encabezado.css') }}">
     <link rel="stylesheet" href="{{ asset('css/pie.css') }}">
@@ -21,7 +21,7 @@
     <!-- BARRA SUPERIOR (Encabezado) -->
     <header class="top-header">
         <a href="{{ route('inicio') }}" class="logo-container text-decoration-none d-flex align-items-center">
-            <img src="{{ asset('img/logo.jpeg') }}" alt="Logo Animapp" class="logo-img">
+            <img src="{{ asset('img/logo.jpeg?v=2') }}" alt="Logo Animapp" class="logo-img">
             <span class="logo-text">Animapp</span>
         </a>
 
